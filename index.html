@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasta Takip Sistemi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f9fc;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(46, 204, 113, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(155, 89, 182, 0.05) 0%, transparent 30%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 2.2rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 0;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            color: #7f8c8d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab:hover {
+            background-color: #f8f9fa;
+            color: #3498db;
+        }
+        
+        .tab.active {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+            background-color: #f8f9fa;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .quick-form {
+            background-color: white;
+            border-radius: 0 0 12px 12px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #eaeaea;
+            border-top: none;
+        }
+        
+        .quick-form::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+        }
+        
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .form-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-title i {
+            color: #3498db;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 110px;
+        }
+        
+        .form-group-name {
+            flex: 2;
+            min-width: 180px;
+        }
+        
+        .form-group-small {
+            flex: 0.8;
+            min-width: 90px;
+        }
+        
+        .form-group-med {
+            flex: 1.2;
+            min-width: 130px;
+        }
+        
+        .form-group-actions {
+            flex: 1.5;
+            min-width: 200px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .form-group-buttons {
+            flex: 1.8;
+            min-width: 220px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-add {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            min-width: 130px;
+        }
+        
+        .btn-add:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+        }
+        
+        .btn-update {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            min-width: 130px;
+        }
+        
+        .btn-update:hover {
+            background: linear-gradient(to right, #e67e22, #d35400);
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+            min-width: 100px;
+        }
+        
+        .btn-cancel:hover {
+            background: linear-gradient(to right, #7f8c8d, #6c7b7d);
+        }
+        
+        .btn-copy-desc {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            width: 50px;
+            padding: 11px;
+            justify-content: center;
+        }
+        
+        .btn-copy-desc:hover {
+            background: linear-gradient(to right, #8e44ad, #7d3c98);
+        }
+        
+        .btn-export {
+            background: linear-gradient(to right, #1abc9c, #16a085);
+        }
+        
+        .btn-export:hover {
+            background: linear-gradient(to right, #16a085, #149174);
+        }
+        
+        .btn-import {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+        }
+        
+        .btn-import:hover {
+            background: linear-gradient(to right, #8e44ad, #7d3c98);
+        }
+        
+        .btn-export-all {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .btn-export-all:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+        }
+        
+        .data-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .data-controls button {
+            flex: 1;
+            min-width: 160px;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: white;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .table-section {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eaeaea;
+        }
+        
+        .table-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+        }
+        
+        th:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: all 0.2s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9f9f9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        td {
+            padding: 14px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .patient-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .explanation-cell {
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.4;
+            max-width: 400px;
+            word-wrap: break-word;
+            position: relative;
+            padding-right: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .explanation-cell:hover {
+            background-color: #f0f8ff;
+            color: #2c3e50;
+            box-shadow: inset 0 0 0 1px #3498db;
+            border-radius: 4px;
+        }
+        
+        .explanation-cell.copied {
+            background-color: #e8f5e9;
+            color: #27ae60;
+            box-shadow: inset 0 0 0 1px #2ecc71;
+        }
+        
+        .delete-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .delete-btn:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+            transform: scale(1.1);
+        }
+        
+        .edit-btn {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .edit-btn:hover {
+            background: linear-gradient(to right, #e67e22, #d35400);
+            transform: scale(1.1);
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .date-cell {
+            white-space: nowrap;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .modal-text {
+            margin-bottom: 25px;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        @media (max-width: 1024px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .form-group, .form-group-name, .form-group-small, .form-group-med, .form-group-actions, .form-group-buttons {
+                width: 100%;
+            }
+            
+            .form-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .form-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .data-controls {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+            
+            .actions-cell {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .form-group-buttons, .form-group-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-group-buttons button, .form-group-actions button {
+                width: 100%;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                padding: 12px 15px;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #3498db, #2ecc71);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, #2980b9, #27ae60);
+        }
+        
+        /* Animasyonlar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .quick-form, .table-section {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Dekoratif elementler */
+        .decorative-element {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(52, 152, 219, 0.1) 0%, rgba(52, 152, 219, 0) 70%);
+            z-index: -1;
+        }
+        
+        .decorative-element-1 {
+            top: 10%;
+            left: 5%;
+        }
+        
+        .decorative-element-2 {
+            bottom: 10%;
+            right: 5%;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.1) 0%, rgba(46, 204, 113, 0) 70%);
+        }
+        
+        /* Medikal ikon dekorasyonu */
+        .medical-icons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 15px;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        
+        .medical-icons i {
+            font-size: 1.5rem;
+            color: #3498db;
+        }
+        
+        /* Sekme içeriği için */
+        .tab-indicator {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            line-height: 22px;
+            text-align: center;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Dekoratif elementler -->
+    <div class="decorative-element decorative-element-1"></div>
+    <div class="decorative-element decorative-element-2"></div>
+    
+    <!-- Medikal ikonlar -->
+    <div class="medical-icons">
+        <i class="fas fa-heartbeat"></i>
+        <i class="fas fa-stethoscope"></i>
+        <i class="fas fa-user-md"></i>
+        <i class="fas fa-prescription-bottle-alt"></i>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-file-medical-alt"></i> Adıgüzel Hasta Takip Sistemi</h1>
+            <p class="subtitle">Hasta bilgilerini ekleyin, doz hesaplamasını otomatik yapın ve verilerinizi kaydedin</p>
+        </header>
+        
+        <!-- Sekmeler -->
+        <div class="tabs">
+            <div class="tab active" data-tab="epo">
+                <i class="fas fa-tint"></i> EPO
+                <span class="tab-indicator" id="epo-count">0</span>
+            </div>
+            <div class="tab" data-tab="sevelamer">
+                <i class="fas fa-pills"></i> Sevelamer
+                <span class="tab-indicator" id="sevelamer-count">0</span>
+            </div>
+        </div>
+        
+        <!-- EPO Sekmesi -->
+        <div class="tab-content active" id="epo-content">
+            <div class="quick-form">
+                <div class="form-header">
+                    <div class="form-title">
+                        <i class="fas fa-user-plus"></i>
+                        <span id="formModeText">Yeni Hasta Ekle (EPO)</span>
+                    </div>
+                </div>
+                
+                <form id="patientForm">
+                    <div class="form-row">
+                        <div class="form-group form-group-name">
+                            <label for="patientName"><i class="fas fa-user"></i> Hasta Adı-Soyadı</label>
+                            <input type="text" id="patientName" placeholder="Örnek: Ali Varol" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="patientWeight"><i class="fas fa-weight"></i> KG</label>
+                            <input type="number" id="patientWeight" placeholder="80" min="1" max="300" step="0.1" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="hgbValue"><i class="fas fa-tint"></i> HGB</label>
+                            <input type="number" id="hgbValue" placeholder="10" min="1" max="30" step="0.1" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="hgbDate"><i class="far fa-calendar-alt"></i> HGB Tarihi</label>
+                            <input type="date" id="hgbDate" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="ferritinValue"><i class="fas fa-vial"></i> Ferritin</label>
+                            <input type="number" id="ferritinValue" placeholder="552" min="1" max="5000" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="ferritinDate"><i class="far fa-calendar-alt"></i> Ferritin Tarihi</label>
+                            <input type="date" id="ferritinDate" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="medicationValue"><i class="fas fa-pills"></i> İlaç Dozu</label>
+                            <input type="number" id="medicationValue" placeholder="50" min="1" required>
+                        </div>
+                        
+                        <div class="form-group-actions">
+                            <button type="button" class="btn-copy-desc" id="copyFormDescription" title="Açıklamayı Kopyala">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button type="submit" class="btn-add" id="addButton">
+                                <i class="fas fa-plus-circle"></i> Hasta Ekle
+                            </button>
+                            <button type="button" class="btn-update" id="updateButton" style="display: none;">
+                                <i class="fas fa-save"></i> Güncelle
+                            </button>
+                            <button type="button" class="btn-cancel" id="cancelButton" style="display: none;">
+                                <i class="fas fa-times"></i> İptal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="editingPatientId" value="">
+                </form>
+            </div>
+            
+            <section class="table-section">
+                <div class="search-container">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Hasta adına göre ara...">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                
+                <div class="table-container">
+                    <table id="patientsTable">
+                        <thead>
+                            <tr>
+                                <th>HASTA ADI-SOYADI</th>
+                                <th>KG</th>
+                                <th>HGB</th>
+                                <th>TARİH</th>
+                                <th>FERRİTİN</th>
+                                <th>TARİH</th>
+                                <th>DOZ</th>
+                                <th>AÇIKLAMA</th>
+                                <th>İŞLEMLER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTableBody">
+                            <!-- Veriler JavaScript ile buraya eklenecek -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Sevelamer Sekmesi -->
+        <div class="tab-content" id="sevelamer-content">
+            <div class="quick-form">
+                <div class="form-header">
+                    <div class="form-title">
+                        <i class="fas fa-user-plus"></i>
+                        <span id="sevelamerFormModeText">Yeni Hasta Ekle (Sevelamer)</span>
+                    </div>
+                </div>
+                
+                <form id="sevelamerPatientForm">
+                    <div class="form-row">
+                        <div class="form-group form-group-name">
+                            <label for="sevelamerPatientName"><i class="fas fa-user"></i> Hasta Adı-Soyadı</label>
+                            <input type="text" id="sevelamerPatientName" placeholder="Örnek: Ali Varol" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="pthValue"><i class="fas fa-vial"></i> PTH</label>
+                            <input type="number" id="pthValue" placeholder="80" min="1" max="2000" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="pthDate"><i class="far fa-calendar-alt"></i> PTH Tarihi</label>
+                            <input type="date" id="pthDate" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="pValue"><i class="fas fa-vial"></i> P</label>
+                            <input type="number" id="pValue" placeholder="10" min="1" max="30" step="0.1" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="pDate"><i class="far fa-calendar-alt"></i> P Tarihi</label>
+                            <input type="date" id="pDate" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="caValue"><i class="fas fa-vial"></i> Düz. Ca</label>
+                            <input type="number" id="caValue" placeholder="9" min="1" max="30" step="0.1" required>
+                        </div>
+                        
+                        <div class="form-group form-group-med">
+                            <label for="caDate"><i class="far fa-calendar-alt"></i> Düz. Ca Tarihi</label>
+                            <input type="date" id="caDate" required>
+                        </div>
+                        
+                        <div class="form-group form-group-small">
+                            <label for="ktvValue"><i class="fas fa-calculator"></i> Kt/V</label>
+                            <input type="number" id="ktvValue" placeholder="1.6" min="0.1" max="10" step="0.1" required>
+                        </div>
+                        
+                        <div class="form-group-buttons">
+                            <button type="button" class="btn-copy-desc" id="sevelamerCopyFormDescription" title="Açıklamayı Kopyala">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button type="submit" class="btn-add" id="sevelamerAddButton">
+                                <i class="fas fa-plus-circle"></i> Hasta Ekle
+                            </button>
+                            <button type="button" class="btn-update" id="sevelamerUpdateButton" style="display: none;">
+                                <i class="fas fa-save"></i> Güncelle
+                            </button>
+                            <button type="button" class="btn-cancel" id="sevelamerCancelButton" style="display: none;">
+                                <i class="fas fa-times"></i> İptal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="sevelamerEditingPatientId" value="">
+                </form>
+            </div>
+            
+            <section class="table-section">
+                <div class="search-container">
+                    <input type="text" id="sevelamerSearchInput" class="search-input" placeholder="Hasta adına göre ara...">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                
+                <div class="table-container">
+                    <table id="sevelamerPatientsTable">
+                        <thead>
+                            <tr>
+                                <th>HASTA ADI-SOYADI</th>
+                                <th>PTH</th>
+                                <th>TARİH</th>
+                                <th>P</th>
+                                <th>TARİH</th>
+                                <th>DÜZ. CA</th>
+                                <th>TARİH</th>
+                                <th>KT/V</th>
+                                <th>AÇIKLAMA</th>
+                                <th>İŞLEMLER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sevelamerPatientsTableBody">
+                            <!-- Veriler JavaScript ile buraya eklenecek -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        
+        <!-- ORTAK VERİ YÖNETİMİ BÖLÜMÜ -->
+        <div class="quick-form">
+            <div class="form-header">
+                <div class="form-title">
+                    <i class="fas fa-database"></i>
+                    <span>Veri Yönetimi (Tüm Veriler)</span>
+                </div>
+            </div>
+            
+            <div class="data-controls">
+                <button type="button" class="btn-export-all" id="exportAllBtn">
+                    <i class="fas fa-download"></i> TÜM Verileri İndir
+                </button>
+                <button type="button" class="btn-import" id="importAllBtn">
+                    <i class="fas fa-upload"></i> TÜM Verileri Yükle
+                </button>
+                <input type="file" id="allFileInput" class="file-input" accept=".json">
+                <button type="button" class="btn-cancel" id="resetAllBtn">
+                    <i class="fas fa-trash-alt"></i> Tüm Verileri Temizle
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Dr. Ömer Faruk ADIGÜZEL'in Hasta Takip Sistemi &copy; 2026 - Kronik hemodiyaliz hastalarının takibi için tasarlanmıştır.</p>
+        </footer>
+    </div>
+    
+    <!-- Bildirim -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">İşlem başarıyla tamamlandı!</span>
+    </div>
+    
+    <!-- Silme Onay Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <h3 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Hasta Silme</h3>
+            <p class="modal-text" id="modalText">Bu hastayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelDelete">İptal</button>
+                <button class="btn-confirm" id="confirmDelete">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mevcut tarihi formatla ve varsayılan olarak ayarla
+        function getCurrentDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // Tarih formatını DD/MM/YYYY'ye çevir
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+        
+        // İlaç değerine göre birim belirle (200'den küçükse MCG, büyük eşitse IU)
+        function getMedicationUnit(value) {
+            return value < 200 ? "mcg" : "IU";
+        }
+        
+        // Doz hesaplama fonksiyonu
+        function calculateDose(weight, medicationValue) {
+            if (!weight || weight <= 0) return '0';
+            
+            const dosePerKg = medicationValue / weight;
+            // Ondalık basamakları sınırla
+            return dosePerKg.toFixed(2);
+        }
+        
+        // Mevcut ayı Türkçe olarak al
+        function getCurrentMonthInTurkish() {
+            const months = [
+                "ocak", "şubat", "mart", "nisan", "mayıs", "haziran",
+                "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"
+            ];
+            const now = new Date();
+            return months[now.getMonth()];
+        }
+        
+        // Açıklama oluşturma fonksiyonu (EPO için)
+        function generateExplanation(patient) {
+            const formattedHgbDate = formatDate(patient.hgbDate);
+            const formattedFerritinDate = formatDate(patient.ferritinDate);
+            const unit = getMedicationUnit(patient.medicationValue);
+            const dose = calculateDose(patient.weight, patient.medicationValue);
+            
+            return `KG: ${patient.weight} ; HGB: ${patient.hgbValue} (${formattedHgbDate}) ; FERRİTİN: ${patient.ferritinValue} (${formattedFerritinDate}) ; DOZ: ${dose} ${unit}/kg/hafta ; Kronik hemodiyaliz hastasıdır.`;
+        }
+        
+        // Formdaki verilere göre açıklama oluştur (EPO için)
+        function generateExplanationFromForm() {
+            const patientWeight = parseFloat(document.getElementById('patientWeight').value) || 0;
+            const hgbValue = parseFloat(document.getElementById('hgbValue').value) || 0;
+            const hgbDate = document.getElementById('hgbDate').value || getCurrentDate();
+            const ferritinValue = parseFloat(document.getElementById('ferritinValue').value) || 0;
+            const ferritinDate = document.getElementById('ferritinDate').value || getCurrentDate();
+            const medicationValue = parseFloat(document.getElementById('medicationValue').value) || 0;
+            
+            if (!patientWeight || !medicationValue) {
+                return "Lütfen önce hasta bilgilerini girin.";
+            }
+            
+            const unit = getMedicationUnit(medicationValue);
+            const dose = calculateDose(patientWeight, medicationValue);
+            const formattedHgbDate = formatDate(hgbDate);
+            const formattedFerritinDate = formatDate(ferritinDate);
+            
+            return `KG: ${patientWeight} ; HGB: ${hgbValue} (${formattedHgbDate}) ; FERRİTİN: ${ferritinValue} (${formattedFerritinDate}) ; DOZ: ${dose} ${unit}/kg/hafta ; Kronik hemodiyaliz hastasıdır.`;
+        }
+        
+        // Sevelamer için açıklama oluşturma
+        function generateSevelamerExplanation(patient) {
+            const formattedPthDate = formatDate(patient.pthDate);
+            const formattedPDate = formatDate(patient.pDate);
+            const formattedCaDate = formatDate(patient.caDate);
+            const caXP = (patient.caValue * patient.pValue).toFixed(1);
+            const currentMonth = patient.ktvMonth || getCurrentMonthInTurkish();
+            
+            return `PTH: ${patient.pthValue} (${formattedPthDate}) ; P: ${patient.pValue} (${formattedPDate}) ; Düz. Ca: ${patient.caValue} (${formattedCaDate}) ; CaxP: ${caXP} ; KT/V(${currentMonth}): ${patient.ktvValue}`;
+        }
+        
+        // Sevelamer formdaki verilere göre açıklama oluştur
+        function generateSevelamerExplanationFromForm() {
+            const pthValue = parseFloat(document.getElementById('pthValue').value) || 0;
+            const pthDate = document.getElementById('pthDate').value || getCurrentDate();
+            const pValue = parseFloat(document.getElementById('pValue').value) || 0;
+            const pDate = document.getElementById('pDate').value || getCurrentDate();
+            const caValue = parseFloat(document.getElementById('caValue').value) || 0;
+            const caDate = document.getElementById('caDate').value || getCurrentDate();
+            const ktvValue = parseFloat(document.getElementById('ktvValue').value) || 0;
+            const currentMonth = getCurrentMonthInTurkish();
+            
+            if (!pthValue || !pValue || !caValue || !ktvValue) {
+                return "Lütfen önce hasta bilgilerini girin.";
+            }
+            
+            const formattedPthDate = formatDate(pthDate);
+            const formattedPDate = formatDate(pDate);
+            const formattedCaDate = formatDate(caDate);
+            const caXP = (caValue * pValue).toFixed(1);
+            
+            return `PTH: ${pthValue} (${formattedPthDate}) ; P: ${pValue} (${formattedPDate}) ; Düz. Ca: ${caValue} (${formattedCaDate}) ; CaxP: ${caXP} ; KT/V(${currentMonth}): ${ktvValue}`;
+        }
+        
+        // Hasta listesini localStorage'dan yükle
+        function loadPatientsFromStorage(type = 'epo') {
+            const patientsJSON = localStorage.getItem(`hemodialysisPatients_${type}`);
+            if (patientsJSON) {
+                return JSON.parse(patientsJSON);
+            }
+            return [];
+        }
+        
+        // Hasta listesini localStorage'a kaydet
+        function savePatientsToStorage(patients, type = 'epo') {
+            localStorage.setItem(`hemodialysisPatients_${type}`, JSON.stringify(patients));
+            updateTabCounters();
+        }
+        
+        // TÜM verileri tek bir nesne olarak al
+        function getAllData() {
+            return {
+                epo: loadPatientsFromStorage('epo'),
+                sevelamer: loadPatientsFromStorage('sevelamer'),
+                exportDate: new Date().toISOString(),
+                system: "Adıgüzel Hasta Takip Sistemi",
+                version: "1.0"
+            };
+        }
+        
+        // TÜM verileri tek bir nesne olarak kaydet
+        function saveAllData(data) {
+            if (data.epo) {
+                savePatientsToStorage(data.epo, 'epo');
+            }
+            if (data.sevelamer) {
+                savePatientsToStorage(data.sevelamer, 'sevelamer');
+            }
+        }
+        
+        // Sekme sayaçlarını güncelle
+        function updateTabCounters() {
+            const epoPatients = loadPatientsFromStorage('epo');
+            const sevelamerPatients = loadPatientsFromStorage('sevelamer');
+            
+            document.getElementById('epo-count').textContent = epoPatients.length;
+            document.getElementById('sevelamer-count').textContent = sevelamerPatients.length;
+        }
+        
+        // Bildirim göster
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Metni panoya kopyala ve açıklama hücresini vurgula
+        function copyToClipboard(text, element) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Açıklama hücresini vurgula
+                if (element) {
+                    element.classList.add('copied');
+                    setTimeout(() => {
+                        element.classList.remove('copied');
+                    }, 1500);
+                }
+                showNotification('Açıklama panoya kopyalandı!');
+            }).catch(err => {
+                console.error('Kopyalama hatası: ', err);
+                showNotification('Kopyalama başarısız!');
+            });
+        }
+        
+        // Formu düzenleme moduna geçir (EPO için)
+        function setEditMode(patientId, type = 'epo') {
+            const patients = loadPatientsFromStorage(type);
+            const patient = patients.find(p => p.id == patientId);
+            
+            if (!patient) return;
+            
+            if (type === 'epo') {
+                // Form alanlarını doldur
+                document.getElementById('patientName').value = patient.name;
+                document.getElementById('patientWeight').value = patient.weight;
+                document.getElementById('hgbValue').value = patient.hgbValue;
+                document.getElementById('hgbDate').value = patient.hgbDate;
+                document.getElementById('ferritinValue').value = patient.ferritinValue;
+                document.getElementById('ferritinDate').value = patient.ferritinDate;
+                document.getElementById('medicationValue').value = patient.medicationValue;
+                document.getElementById('editingPatientId').value = patientId;
+                
+                // Butonları değiştir
+                document.getElementById('addButton').style.display = 'none';
+                document.getElementById('updateButton').style.display = 'flex';
+                document.getElementById('cancelButton').style.display = 'flex';
+                document.getElementById('formModeText').textContent = 'Hasta Düzenle (EPO)';
+                
+                // Forma odaklan
+                document.getElementById('patientName').focus();
+            } else if (type === 'sevelamer') {
+                // Form alanlarını doldur
+                document.getElementById('sevelamerPatientName').value = patient.name;
+                document.getElementById('pthValue').value = patient.pthValue;
+                document.getElementById('pthDate').value = patient.pthDate;
+                document.getElementById('pValue').value = patient.pValue;
+                document.getElementById('pDate').value = patient.pDate;
+                document.getElementById('caValue').value = patient.caValue;
+                document.getElementById('caDate').value = patient.caDate;
+                document.getElementById('ktvValue').value = patient.ktvValue;
+                document.getElementById('sevelamerEditingPatientId').value = patientId;
+                
+                // Butonları değiştir
+                document.getElementById('sevelamerAddButton').style.display = 'none';
+                document.getElementById('sevelamerUpdateButton').style.display = 'flex';
+                document.getElementById('sevelamerCancelButton').style.display = 'flex';
+                document.getElementById('sevelamerFormModeText').textContent = 'Hasta Düzenle (Sevelamer)';
+                
+                // Forma odaklan
+                document.getElementById('sevelamerPatientName').focus();
+            }
+        }
+        
+        // Formu normal moda geçir
+        function setNormalMode(type = 'epo') {
+            if (type === 'epo') {
+                // Formu temizle
+                document.getElementById('patientForm').reset();
+                document.getElementById('editingPatientId').value = '';
+                
+                // Tarih alanlarını bugünün tarihiyle sıfırla
+                const currentDate = getCurrentDate();
+                document.getElementById('hgbDate').value = currentDate;
+                document.getElementById('ferritinDate').value = currentDate;
+                
+                // Butonları değiştir
+                document.getElementById('addButton').style.display = 'flex';
+                document.getElementById('updateButton').style.display = 'none';
+                document.getElementById('cancelButton').style.display = 'none';
+                document.getElementById('formModeText').textContent = 'Yeni Hasta Ekle (EPO)';
+            } else if (type === 'sevelamer') {
+                // Formu temizle
+                document.getElementById('sevelamerPatientForm').reset();
+                document.getElementById('sevelamerEditingPatientId').value = '';
+                
+                // Tarih alanlarını bugünün tarihiyle sıfırla
+                const currentDate = getCurrentDate();
+                document.getElementById('pthDate').value = currentDate;
+                document.getElementById('pDate').value = currentDate;
+                document.getElementById('caDate').value = currentDate;
+                
+                // Butonları değiştir
+                document.getElementById('sevelamerAddButton').style.display = 'flex';
+                document.getElementById('sevelamerUpdateButton').style.display = 'none';
+                document.getElementById('sevelamerCancelButton').style.display = 'none';
+                document.getElementById('sevelamerFormModeText').textContent = 'Yeni Hasta Ekle (Sevelamer)';
+            }
+        }
+        
+        // Tabloyu güncelle (EPO için)
+        function updateTable(filterText = '') {
+            const patients = loadPatientsFromStorage('epo');
+            const tableBody = document.getElementById('patientsTableBody');
+            
+            // Filtreleme
+            const filteredPatients = filterText ? 
+                patients.filter(patient => 
+                    patient.name.toLowerCase().includes(filterText.toLowerCase())
+                ) : 
+                patients;
+            
+            if (filteredPatients.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="no-data">
+                            <i class="fas fa-user-injured"></i>
+                            <div>${filterText ? 'Aranan hasta bulunamadı.' : 'Henüz hasta eklenmemiş. Lütfen yukarıdaki formu kullanarak hasta ekleyin.'}</div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+            
+            let tableHTML = '';
+            
+            filteredPatients.forEach(patient => {
+                const unit = getMedicationUnit(patient.medicationValue);
+                const dose = calculateDose(patient.weight, patient.medicationValue);
+                const explanation = generateExplanation(patient);
+                
+                tableHTML += `
+                    <tr data-id="${patient.id}">
+                        <td class="patient-name">${patient.name}</td>
+                        <td>${patient.weight}</td>
+                        <td>${patient.hgbValue}</td>
+                        <td class="date-cell">${formatDate(patient.hgbDate)}</td>
+                        <td>${patient.ferritinValue}</td>
+                        <td class="date-cell">${formatDate(patient.ferritinDate)}</td>
+                        <td>${patient.medicationValue} ${unit}</td>
+                        <td class="explanation-cell" data-explanation="${explanation.replace(/"/g, '&quot;')}">
+                            ${explanation}
+                        </td>
+                        <td class="actions-cell">
+                            <button class="edit-btn" title="Hastayı düzenle" data-id="${patient.id}" data-type="epo">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-btn" title="Hastayı sil" data-id="${patient.id}" data-name="${patient.name}" data-type="epo">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableBody.innerHTML = tableHTML;
+            
+            // Açıklama hücrelerine tıklama olayı ekle
+            document.querySelectorAll('.explanation-cell').forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const explanation = this.getAttribute('data-explanation');
+                    copyToClipboard(explanation, this);
+                });
+            });
+            
+            // Düzenleme butonlarına olay dinleyici ekle
+            document.querySelectorAll('.edit-btn[data-type="epo"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    setEditMode(patientId, 'epo');
+                });
+            });
+            
+            // Silme butonlarına olay dinleyici ekle
+            document.querySelectorAll('.delete-btn[data-type="epo"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    const patientName = this.getAttribute('data-name');
+                    showDeleteModal(patientId, patientName, 'epo');
+                });
+            });
+        }
+        
+        // Tabloyu güncelle (Sevelamer için)
+        function updateSevelamerTable(filterText = '') {
+            const patients = loadPatientsFromStorage('sevelamer');
+            const tableBody = document.getElementById('sevelamerPatientsTableBody');
+            
+            // Filtreleme
+            const filteredPatients = filterText ? 
+                patients.filter(patient => 
+                    patient.name.toLowerCase().includes(filterText.toLowerCase())
+                ) : 
+                patients;
+            
+            if (filteredPatients.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="no-data">
+                            <i class="fas fa-user-injured"></i>
+                            <div>${filterText ? 'Aranan hasta bulunamadı.' : 'Henüz hasta eklenmemiş. Lütfen yukarıdaki formu kullanarak hasta ekleyin.'}</div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+            
+            let tableHTML = '';
+            
+            filteredPatients.forEach(patient => {
+                const explanation = generateSevelamerExplanation(patient);
+                
+                tableHTML += `
+                    <tr data-id="${patient.id}">
+                        <td class="patient-name">${patient.name}</td>
+                        <td>${patient.pthValue}</td>
+                        <td class="date-cell">${formatDate(patient.pthDate)}</td>
+                        <td>${patient.pValue}</td>
+                        <td class="date-cell">${formatDate(patient.pDate)}</td>
+                        <td>${patient.caValue}</td>
+                        <td class="date-cell">${formatDate(patient.caDate)}</td>
+                        <td>${patient.ktvValue}</td>
+                        <td class="explanation-cell" data-explanation="${explanation.replace(/"/g, '&quot;')}">
+                            ${explanation}
+                        </td>
+                        <td class="actions-cell">
+                            <button class="edit-btn" title="Hastayı düzenle" data-id="${patient.id}" data-type="sevelamer">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-btn" title="Hastayı sil" data-id="${patient.id}" data-name="${patient.name}" data-type="sevelamer">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableBody.innerHTML = tableHTML;
+            
+            // Açıklama hücrelerine tıklama olayı ekle
+            document.querySelectorAll('#sevelamerPatientsTableBody .explanation-cell').forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const explanation = this.getAttribute('data-explanation');
+                    copyToClipboard(explanation, this);
+                });
+            });
+            
+            // Düzenleme butonlarına olay dinleyici ekle
+            document.querySelectorAll('.edit-btn[data-type="sevelamer"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    setEditMode(patientId, 'sevelamer');
+                });
+            });
+            
+            // Silme butonlarına olay dinleyici ekle
+            document.querySelectorAll('.delete-btn[data-type="sevelamer"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    const patientName = this.getAttribute('data-name');
+                    showDeleteModal(patientId, patientName, 'sevelamer');
+                });
+            });
+        }
+        
+        // Silme modal'ını göster
+        function showDeleteModal(patientId, patientName, type = 'epo') {
+            const modal = document.getElementById('deleteModal');
+            const modalText = document.getElementById('modalText');
+            
+            modalText.textContent = `"${patientName}" adlı hastayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`;
+            
+            modal.classList.add('show');
+            
+            // İptal butonu
+            document.getElementById('cancelDelete').onclick = function() {
+                modal.classList.remove('show');
+            };
+            
+            // Silme butonu
+            document.getElementById('confirmDelete').onclick = function() {
+                deletePatient(patientId, type);
+                modal.classList.remove('show');
+            };
+        }
+        
+        // Hasta sil
+        function deletePatient(patientId, type = 'epo') {
+            const patients = loadPatientsFromStorage(type);
+            const patientIndex = patients.findIndex(p => p.id == patientId);
+            
+            if (patientIndex !== -1) {
+                const patientName = patients[patientIndex].name;
+                patients.splice(patientIndex, 1);
+                savePatientsToStorage(patients, type);
+                
+                if (type === 'epo') {
+                    updateTable(document.getElementById('searchInput').value);
+                } else if (type === 'sevelamer') {
+                    updateSevelamerTable(document.getElementById('sevelamerSearchInput').value);
+                }
+                
+                showNotification(`"${patientName}" adlı hasta silindi.`);
+            }
+        }
+        
+        // Yeni hasta ekle (EPO için)
+        function addPatient(event) {
+            event.preventDefault();
+            
+            // Form değerlerini al
+            const patientName = document.getElementById('patientName').value.trim();
+            const patientWeight = parseFloat(document.getElementById('patientWeight').value);
+            const hgbValue = parseFloat(document.getElementById('hgbValue').value);
+            const hgbDate = document.getElementById('hgbDate').value;
+            const ferritinValue = parseFloat(document.getElementById('ferritinValue').value);
+            const ferritinDate = document.getElementById('ferritinDate').value;
+            const medicationValue = parseFloat(document.getElementById('medicationValue').value);
+            
+            if (!patientName || !patientWeight || !hgbValue || !ferritinValue || !medicationValue) {
+                showNotification('Lütfen tüm alanları doldurun.');
+                return;
+            }
+            
+            // Birimi belirle
+            const medicationUnit = getMedicationUnit(medicationValue);
+            
+            // Hasta nesnesi oluştur
+            const newPatient = {
+                id: Date.now(), // Benzersiz ID
+                name: patientName,
+                weight: patientWeight,
+                hgbValue: hgbValue,
+                hgbDate: hgbDate,
+                ferritinValue: ferritinValue,
+                ferritinDate: ferritinDate,
+                medicationValue: medicationValue
+            };
+            
+            // Mevcut hastaları al, yeni hastayı ekle
+            const patients = loadPatientsFromStorage('epo');
+            patients.push(newPatient);
+            
+            // LocalStorage'a kaydet
+            savePatientsToStorage(patients, 'epo');
+            
+            // Tabloyu güncelle
+            updateTable();
+            
+            // Formu normal moda geçir
+            setNormalMode('epo');
+            
+            // Kullanıcıya bildirim göster
+            showNotification(`${patientName} başarıyla eklendi!`);
+            
+            // Forma odaklan
+            document.getElementById('patientName').focus();
+        }
+        
+        // Hasta güncelle (EPO için)
+        function updatePatient() {
+            const patientId = document.getElementById('editingPatientId').value;
+            
+            if (!patientId) {
+                showNotification('Güncellenecek hasta bulunamadı.');
+                return;
+            }
+            
+            // Form değerlerini al
+            const patientName = document.getElementById('patientName').value.trim();
+            const patientWeight = parseFloat(document.getElementById('patientWeight').value);
+            const hgbValue = parseFloat(document.getElementById('hgbValue').value);
+            const hgbDate = document.getElementById('hgbDate').value;
+            const ferritinValue = parseFloat(document.getElementById('ferritinValue').value);
+            const ferritinDate = document.getElementById('ferritinDate').value;
+            const medicationValue = parseFloat(document.getElementById('medicationValue').value);
+            
+            if (!patientName || !patientWeight || !hgbValue || !ferritinValue || !medicationValue) {
+                showNotification('Lütfen tüm alanları doldurun.');
+                return;
+            }
+            
+            // Hastaları bul ve güncelle
+            const patients = loadPatientsFromStorage('epo');
+            const patientIndex = patients.findIndex(p => p.id == patientId);
+            
+            if (patientIndex === -1) {
+                showNotification('Güncellenecek hasta bulunamadı.');
+                return;
+            }
+            
+            // Hasta bilgilerini güncelle
+            patients[patientIndex] = {
+                id: parseInt(patientId),
+                name: patientName,
+                weight: patientWeight,
+                hgbValue: hgbValue,
+                hgbDate: hgbDate,
+                ferritinValue: ferritinValue,
+                ferritinDate: ferritinDate,
+                medicationValue: medicationValue
+            };
+            
+            // LocalStorage'a kaydet
+            savePatientsToStorage(patients, 'epo');
+            
+            // Tabloyu güncelle
+            updateTable();
+            
+            // Formu normal moda geçir
+            setNormalMode('epo');
+            
+            // Kullanıcıya bildirim göster
+            showNotification(`${patientName} başarıyla güncellendi!`);
+        }
+        
+        // Yeni hasta ekle (Sevelamer için)
+        function addSevelamerPatient(event) {
+            event.preventDefault();
+            
+            // Form değerlerini al
+            const patientName = document.getElementById('sevelamerPatientName').value.trim();
+            const pthValue = parseFloat(document.getElementById('pthValue').value);
+            const pthDate = document.getElementById('pthDate').value;
+            const pValue = parseFloat(document.getElementById('pValue').value);
+            const pDate = document.getElementById('pDate').value;
+            const caValue = parseFloat(document.getElementById('caValue').value);
+            const caDate = document.getElementById('caDate').value;
+            const ktvValue = parseFloat(document.getElementById('ktvValue').value);
+            const currentMonth = getCurrentMonthInTurkish();
+            
+            if (!patientName || !pthValue || !pValue || !caValue || !ktvValue) {
+                showNotification('Lütfen tüm alanları doldurun.');
+                return;
+            }
+            
+            // Hasta nesnesi oluştur
+            const newPatient = {
+                id: Date.now(), // Benzersiz ID
+                name: patientName,
+                pthValue: pthValue,
+                pthDate: pthDate,
+                pValue: pValue,
+                pDate: pDate,
+                caValue: caValue,
+                caDate: caDate,
+                ktvValue: ktvValue,
+                ktvMonth: currentMonth
+            };
+            
+            // Mevcut hastaları al, yeni hastayı ekle
+            const patients = loadPatientsFromStorage('sevelamer');
+            patients.push(newPatient);
+            
+            // LocalStorage'a kaydet
+            savePatientsToStorage(patients, 'sevelamer');
+            
+            // Tabloyu güncelle
+            updateSevelamerTable();
+            
+            // Formu normal moda geçir
+            setNormalMode('sevelamer');
+            
+            // Kullanıcıya bildirim göster
+            showNotification(`${patientName} başarıyla eklendi!`);
+            
+            // Forma odaklan
+            document.getElementById('sevelamerPatientName').focus();
+        }
+        
+        // Hasta güncelle (Sevelamer için)
+        function updateSevelamerPatient() {
+            const patientId = document.getElementById('sevelamerEditingPatientId').value;
+            
+            if (!patientId) {
+                showNotification('Güncellenecek hasta bulunamadı.');
+                return;
+            }
+            
+            // Form değerlerini al
+            const patientName = document.getElementById('sevelamerPatientName').value.trim();
+            const pthValue = parseFloat(document.getElementById('pthValue').value);
+            const pthDate = document.getElementById('pthDate').value;
+            const pValue = parseFloat(document.getElementById('pValue').value);
+            const pDate = document.getElementById('pDate').value;
+            const caValue = parseFloat(document.getElementById('caValue').value);
+            const caDate = document.getElementById('caDate').value;
+            const ktvValue = parseFloat(document.getElementById('ktvValue').value);
+            const currentMonth = getCurrentMonthInTurkish();
+            
+            if (!patientName || !pthValue || !pValue || !caValue || !ktvValue) {
+                showNotification('Lütfen tüm alanları doldurun.');
+                return;
+            }
+            
+            // Hastaları bul ve güncelle
+            const patients = loadPatientsFromStorage('sevelamer');
+            const patientIndex = patients.findIndex(p => p.id == patientId);
+            
+            if (patientIndex === -1) {
+                showNotification('Güncellenecek hasta bulunamadı.');
+                return;
+            }
+            
+            // Hasta bilgilerini güncelle
+            patients[patientIndex] = {
+                id: parseInt(patientId),
+                name: patientName,
+                pthValue: pthValue,
+                pthDate: pthDate,
+                pValue: pValue,
+                pDate: pDate,
+                caValue: caValue,
+                caDate: caDate,
+                ktvValue: ktvValue,
+                ktvMonth: currentMonth
+            };
+            
+            // LocalStorage'a kaydet
+            savePatientsToStorage(patients, 'sevelamer');
+            
+            // Tabloyu güncelle
+            updateSevelamerTable();
+            
+            // Formu normal moda geçir
+            setNormalMode('sevelamer');
+            
+            // Kullanıcıya bildirim göster
+            showNotification(`${patientName} başarıyla güncellendi!`);
+        }
+        
+        // TÜM verileri tek JSON dosyası olarak indir
+        function exportAllData() {
+            const allData = getAllData();
+            
+            if (allData.epo.length === 0 && allData.sevelamer.length === 0) {
+                showNotification('İndirilecek veri bulunamadı.');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(allData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `adiguzel-hasta-verileri-tum-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            const totalPatients = allData.epo.length + allData.sevelamer.length;
+            showNotification(`${totalPatients} hasta verisi (EPO: ${allData.epo.length}, Sevelamer: ${allData.sevelamer.length}) indirildi.`);
+        }
+        
+        // TÜM verileri tek JSON dosyasından yükle
+        function importAllData() {
+            document.getElementById('allFileInput').click();
+        }
+        
+        // Dosya seçildiğinde çalışacak fonksiyon (TÜM veriler için)
+        function handleAllFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const allData = JSON.parse(e.target.result);
+                    
+                    // Veri doğrulama
+                    if (!allData || (typeof allData !== 'object')) {
+                        throw new Error('Geçersiz veri formatı');
+                    }
+                    
+                    // EPO verilerini kontrol et ve yükle
+                    if (allData.epo && Array.isArray(allData.epo)) {
+                        savePatientsToStorage(allData.epo, 'epo');
+                        updateTable();
+                    }
+                    
+                    // Sevelamer verilerini kontrol et ve yükle
+                    if (allData.sevelamer && Array.isArray(allData.sevelamer)) {
+                        savePatientsToStorage(allData.sevelamer, 'sevelamer');
+                        updateSevelamerTable();
+                    }
+                    
+                    const epoCount = allData.epo ? allData.epo.length : 0;
+                    const sevelamerCount = allData.sevelamer ? allData.sevelamer.length : 0;
+                    const total = epoCount + sevelamerCount;
+                    
+                    showNotification(`Başarıyla ${total} hasta yüklendi! (EPO: ${epoCount}, Sevelamer: ${sevelamerCount})`);
+                    
+                    // Dosya input'unu sıfırla
+                    event.target.value = '';
+                } catch (error) {
+                    showNotification('Geçerli bir JSON dosyası seçtiğinizden emin olun.');
+                    console.error('Dosya yükleme hatası:', error);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // Tüm verileri temizle
+        function resetAllData() {
+            if (confirm('TÜM hasta verilerini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                localStorage.removeItem('hemodialysisPatients_epo');
+                localStorage.removeItem('hemodialysisPatients_sevelamer');
+                
+                updateTable();
+                updateSevelamerTable();
+                updateTabCounters();
+                
+                showNotification('Tüm veriler temizlendi!');
+            }
+        }
+        
+        // Formdan açıklama kopyala (EPO için)
+        function copyDescriptionFromForm() {
+            const explanation = generateExplanationFromForm();
+            copyToClipboard(explanation);
+        }
+        
+        // Formdan açıklama kopyala (Sevelamer için)
+        function copySevelamerDescriptionFromForm() {
+            const explanation = generateSevelamerExplanationFromForm();
+            copyToClipboard(explanation);
+        }
+        
+        // Örnek verileri yükle (ilk çalıştırmada)
+        function loadSampleData() {
+            const epoPatients = loadPatientsFromStorage('epo');
+            const sevelamerPatients = loadPatientsFromStorage('sevelamer');
+            
+            if (epoPatients.length === 0) {
+                // Örnek hastalar (EPO)
+                const samplePatients = [
+                    {
+                        id: 1,
+                        name: "ALİ VAROL",
+                        weight: 80,
+                        hgbValue: 10,
+                        hgbDate: "2025-05-01",
+                        ferritinValue: 552,
+                        ferritinDate: "2025-05-01",
+                        medicationValue: 50
+                    },
+                    {
+                        id: 2,
+                        name: "ASLI VAROL",
+                        weight: 50,
+                        hgbValue: 23,
+                        hgbDate: "2025-05-01",
+                        ferritinValue: 220,
+                        ferritinDate: "2025-05-01",
+                        medicationValue: 40
+                    },
+                    {
+                        id: 3,
+                        name: "SEHER",
+                        weight: 68,
+                        hgbValue: 10,
+                        hgbDate: "2025-05-01",
+                        ferritinValue: 420,
+                        ferritinDate: "2025-05-01",
+                        medicationValue: 6000
+                    }
+                ];
+                
+                savePatientsToStorage(samplePatients, 'epo');
+                updateTable();
+            }
+            
+            if (sevelamerPatients.length === 0) {
+                // Örnek hastalar (Sevelamer)
+                const sampleSevelamerPatients = [
+                    {
+                        id: 1,
+                        name: "MEHMET YILMAZ",
+                        pthValue: 80,
+                        pthDate: "2022-05-01",
+                        pValue: 10,
+                        pDate: "2025-05-01",
+                        caValue: 9,
+                        caDate: "2026-05-01",
+                        ktvValue: 1.6,
+                        ktvMonth: "ocak"
+                    },
+                    {
+                        id: 2,
+                        name: "AYŞE KARA",
+                        pthValue: 120,
+                        pthDate: "2022-06-01",
+                        pValue: 8.5,
+                        pDate: "2025-06-01",
+                        caValue: 8.7,
+                        caDate: "2026-06-01",
+                        ktvValue: 1.8,
+                        ktvMonth: "şubat"
+                    },
+                    {
+                        id: 3,
+                        name: "HASAN DEMİR",
+                        pthValue: 95,
+                        pthDate: "2022-07-01",
+                        pValue: 9.2,
+                        pDate: "2025-07-01",
+                        caValue: 9.5,
+                        caDate: "2026-07-01",
+                        ktvValue: 1.4,
+                        ktvMonth: "mart"
+                    }
+                ];
+                
+                savePatientsToStorage(sampleSevelamerPatients, 'sevelamer');
+                updateSevelamerTable();
+            }
+            
+            updateTabCounters();
+        }
+        
+        // Sayfa yüklendiğinde çalışacak kod
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tarih alanlarını bugünün tarihiyle doldur
+            const currentDate = getCurrentDate();
+            
+            // EPO formu için
+            document.getElementById('hgbDate').value = currentDate;
+            document.getElementById('ferritinDate').value = currentDate;
+            
+            // Sevelamer formu için
+            document.getElementById('pthDate').value = currentDate;
+            document.getElementById('pDate').value = currentDate;
+            document.getElementById('caDate').value = currentDate;
+            
+            // Form submit olayını dinle (EPO)
+            document.getElementById('patientForm').addEventListener('submit', addPatient);
+            
+            // Güncelle butonuna olay dinleyici ekle (EPO)
+            document.getElementById('updateButton').addEventListener('click', updatePatient);
+            
+            // İptal butonuna olay dinleyici ekle (EPO)
+            document.getElementById('cancelButton').addEventListener('click', function() {
+                setNormalMode('epo');
+            });
+            
+            // Açıklama kopyalama butonuna olay dinleyici ekle (EPO)
+            document.getElementById('copyFormDescription').addEventListener('click', copyDescriptionFromForm);
+            
+            // Form submit olayını dinle (Sevelamer)
+            document.getElementById('sevelamerPatientForm').addEventListener('submit', addSevelamerPatient);
+            
+            // Güncelle butonuna olay dinleyici ekle (Sevelamer)
+            document.getElementById('sevelamerUpdateButton').addEventListener('click', updateSevelamerPatient);
+            
+            // İptal butonuna olay dinleyici ekle (Sevelamer)
+            document.getElementById('sevelamerCancelButton').addEventListener('click', function() {
+                setNormalMode('sevelamer');
+            });
+            
+            // Açıklama kopyalama butonuna olay dinleyici ekle (Sevelamer)
+            document.getElementById('sevelamerCopyFormDescription').addEventListener('click', copySevelamerDescriptionFromForm);
+            
+            // TÜM verileri yönetme butonlarını ayarla
+            document.getElementById('exportAllBtn').addEventListener('click', exportAllData);
+            document.getElementById('importAllBtn').addEventListener('click', importAllData);
+            document.getElementById('allFileInput').addEventListener('change', handleAllFileSelect);
+            document.getElementById('resetAllBtn').addEventListener('click', resetAllData);
+            
+            // Arama input'una olay dinleyici ekle (EPO)
+            document.getElementById('searchInput').addEventListener('input', function() {
+                updateTable(this.value);
+            });
+            
+            // Arama input'una olay dinleyici ekle (Sevelamer)
+            document.getElementById('sevelamerSearchInput').addEventListener('input', function() {
+                updateSevelamerTable(this.value);
+            });
+            
+            // Sekme değiştirme olayını dinle
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Tüm sekmelerden active sınıfını kaldır
+                    document.querySelectorAll('.tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // Tüm içerikleri gizle
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Tıklanan sekmeyi aktif yap
+                    this.classList.add('active');
+                    
+                    // İlgili içeriği göster
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // Örnek verileri yükle (eğer localStorage'da veri yoksa)
+            loadSampleData();
+            
+            // Tabloyu güncelle
+            updateTable();
+            updateSevelamerTable();
+            
+            // Modal dışına tıklanınca kapat
+            document.getElementById('deleteModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+            
+            // ESC tuşuna basınca modal'ı kapat
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('deleteModal').classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
